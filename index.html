@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Momoverse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff8ef;color:#292019}header{background:#922e20;color:white;padding:20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}h1,h2,p{margin:0}button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:#a73524;color:white;font-weight:600}button:disabled{opacity:.5;cursor:default}.hero{text-align:center;padding:34px 15px;background:#ffe5bc}.hero h2{font-size:2rem}.hero p{margin-top:8px}main{max-width:950px;margin:auto;padding:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}.tabs button{background:#f0dfcd;color:#5e3024}.tabs .active{background:#922e20;color:white}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.item,.cart{background:white;border:1px solid #ead7c3;border-radius:16px;padding:16px;box-shadow:0 3px 12px #5e30240d}.item h3{margin:4px 0 10px}.emoji{font-size:32px}.size{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:9px;font-size:14px}.size button{padding:7px 10px;font-size:13px}.cart{margin-top:22px;scroll-margin-top:90px}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #eee}.qty{display:flex;align-items:center;gap:8px}.qty button{padding:4px 10px}.total{font-size:1.25rem;font-weight:bold;margin:16px 0}input,textarea{width:100%;padding:10px;border:1px solid #ccb8a4;border-radius:8px;font:inherit;margin:5px 0 10px}label{display:block}small{color:#655448}.wide{width:100%}.muted{color:#655448}footer{text-align:center;padding:20px;color:#655448}
+
+body{background-color:#f9f0e3;background-image:radial-gradient(#b98c6528 0.8px,transparent 0.8px);background-size:12px 12px}
+header{background:linear-gradient(110deg,#772015,#b33b24);box-shadow:0 3px 12px #38180d33}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#69321f;color:#fff5e7;padding:58px 16px;text-shadow:0 2px 5px #26140d}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#341b12dd,#341b1277),url('https://commons.wikimedia.org/wiki/Special:FilePath/Steamed%20momos%20-%20Tibetan%20cuisine.jpg?width=1200') center 52%/cover}
+.hero h2{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3.5rem)}
+.item{padding:0;overflow:hidden;background:#fffaf3;border:1px solid #dfc9af;box-shadow:0 5px 16px #55301b20;transition:transform .18s}
+.item:hover{transform:translateY(-3px)}
+.item .foodphoto{display:block;width:100%;height:clamp(115px,25vw,210px);object-fit:cover;background:#e6cfb5}
+.item .details{padding:12px}
+.item h3{font-family:Georgia,serif;font-size:1.15rem}
+.menu{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+.size{border-top:1px solid #eadbc9;padding-top:8px;flex-wrap:wrap}
+.size button{background:#a73524;border-radius:20px}
+main>h2,.cart h2{font-family:Georgia,serif}
+.cart{background:#fffaf3}
+footer a{color:inherit}
+</style></head><body>
+<header><h1>🥟 Momoverse</h1><button id="cartBtn">Cart (<span id="count">0</span>)</button></header>
+<section class="hero"><h2>Fresh Momo Menu</h2><p>Steamed, fried & mixed — choose your favourite!</p></section>
+<main><h2>Our Menu</h2><div class="tabs" id="tabs"></div><div class="menu" id="menu"></div>
+<section class="cart" id="cart"><h2>🛒 Your Cart</h2><div id="items"></div><div class="total" id="total">Total: ₹0</div><form id="order"><label>Your name<input id="name" required placeholder="Enter your name"></label><label>Phone number<input id="phone" type="tel" required placeholder="Enter your phone number"></label><label>Order notes (optional)<textarea id="notes" rows="2" placeholder="Spice level, address, etc."></textarea></label><button class="wide" type="submit" id="checkout">Prepare order</button></form><p id="status" role="status"></p><textarea id="summary" rows="7" readonly hidden></textarea><small>Order summary only. No payment or order is sent automatically.</small></section></main><footer>Momoverse · Photos are illustrative, not actual menu items.<br>Photo credits: <a href="https://commons.wikimedia.org/wiki/File:Steamed_momos_-_Tibetan_cuisine.jpg">Sarkar Sayantan</a> · <a href="https://commons.wikimedia.org/wiki/File:Fried_momos.jpg">Dhanwanthkurup</a> · <a href="https://commons.wikimedia.org/wiki/File:Momos.jpg">Momos photo</a> (Wikimedia Commons; see source licenses).</footer>
+<script>
+const photoUrls={steamed:'https://commons.wikimedia.org/wiki/Special:FilePath/Steamed%20momos%20-%20Tibetan%20cuisine.jpg?width=640',fried:'https://commons.wikimedia.org/wiki/Special:FilePath/Fried%20momos.jpg?width=640',mixed:'https://commons.wikimedia.org/wiki/Special:FilePath/Momos.jpg?width=640'};
+const types=['Steamed','Fried','Mixed'];
+const categories=[{name:'Non-Veg',full:120,half:60},{name:'Veg',full:90,half:45},{name:'Paneer',full:110,half:55},{name:'Inclusion',full:150,half:null}];
+const products=[];
+const names={'Non-Veg':'Carnoxia','Veg':'Verdora','Paneer':'Paneon'};
+categories.filter(c=>c.name!=='Inclusion').forEach(c=>{
+  types.forEach(t=>['Half','Full'].forEach(size=>products.push({id:products.length,name:names[c.name]+' ('+c.name+') '+t,size,price:size==='Full'?c.full:c.half,category:c.name,style:t.toLowerCase(),pcs:size==='Full'?10:5})));
+});
+const inclusionNames=['Celestial Incursion','Solar Flare Incursion','Quantum Incursion'];
+inclusionNames.forEach((name,i)=>{
+  const style=['steamed','fried','mixed'][i];
+  const desc=i===0?'4 Carnoxia + 4 Verdora + 4 Paneon (steamed)':i===1?'4 Carnoxia + 4 Verdora + 4 Paneon (fried)':'6 steamed + 6 fried: each 2 Carnoxia, 2 Verdora, 2 Paneon';
+  products.push({id:products.length,name,size:'Full',price:150,category:'Inclusion',style,pcs:12,desc});
+});
+let cart={};try{cart=JSON.parse(localStorage.getItem('momoverse-cart-v3')||'{}')||{};}catch(e){}
+let selected='All';const $=id=>document.getElementById(id);function save(){try{localStorage.setItem('momoverse-cart-v3',JSON.stringify(cart));}catch(e){}}
+function add(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];save();$('status').textContent='';$('summary').hidden=true;renderCart();}
+function renderMenu(){ $('tabs').innerHTML='';['All',...categories.map(c=>c.name)].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.className=c===selected?'active':'';b.onclick=()=>{selected=c;renderMenu()};$('tabs').append(b)});$('menu').innerHTML='';const groups={};products.filter(p=>selected==='All'||p.category===selected).forEach(p=>{if(!groups[p.name])groups[p.name]=[];groups[p.name].push(p)});Object.entries(groups).forEach(([name,ps])=>{const el=document.createElement('article');el.className='item';const style=ps[0].style||(ps[0].name.includes('Fried')?'fried':ps[0].name.includes('Mixed')?'mixed':'steamed');const photo=document.createElement('img');photo.className='foodphoto';photo.alt=style+' momos (illustrative photo)';photo.loading='lazy';photo.src=photoUrls[style];photo.onerror=()=>{photo.style.display='none'};el.append(photo);const details=document.createElement('div');details.className='details';details.innerHTML='<h3>'+name+'</h3>';if(ps[0].desc){const d=document.createElement('p');d.textContent=ps[0].desc;details.append(d);}el.append(details);ps.forEach(p=>{const r=document.createElement('div');r.className='size';r.innerHTML='<span>'+p.size+' ('+p.pcs+' pcs) · ₹'+p.price+'</span>';const b=document.createElement('button');b.textContent='Add +';b.onclick=()=>add(p.id,1);r.append(b);details.append(r)});$('menu').append(el)});}
+function renderCart(){const entries=products.filter(p=>Number.isInteger(cart[p.id])&&cart[p.id]>0);let total=0,count=0;$('items').innerHTML='';entries.forEach(p=>{const q=cart[p.id];total+=q*p.price;count+=q;const r=document.createElement('div');r.className='line';r.innerHTML='<div><strong>'+p.name+'</strong><br><small>'+p.size+' · ₹'+p.price*q+'</small></div>';const controls=document.createElement('div');controls.className='qty';const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>add(p.id,-1);const plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>add(p.id,1);controls.append(minus,document.createTextNode(q),plus);r.append(controls);$('items').append(r)});if(!count)$('items').textContent='Your cart is empty.';$('count').textContent=count;$('total').textContent='Total: ₹'+total;$('checkout').disabled=!count;}
+$('cartBtn').onclick=()=>$('cart').scrollIntoView({behavior:'smooth'});
+$('order').onsubmit=e=>{e.preventDefault();const ps=products.filter(p=>cart[p.id]>0);if(!ps.length)return;const lines=['Momoverse Order','Name: '+$('name').value,'Phone: '+$('phone').value,'',...ps.map(p=>cart[p.id]+' x '+p.name+' '+p.size+' ('+p.pcs+' pcs) = ₹'+p.price*cart[p.id]),'Total: ₹'+ps.reduce((s,p)=>s+p.price*cart[p.id],0),'Notes: '+$('notes').value];$('summary').value=lines.join('\n');$('summary').hidden=false;$('status').textContent='Order summary ready. Copy it to share with the shop.';};
+renderMenu();renderCart();
+</script></body></html>
